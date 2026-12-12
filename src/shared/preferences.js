@@ -11,7 +11,7 @@ export const DEFAULT_PREFERENCES = {
   theme: 'light', density: 'comfortable', textSize: 14, panelWidth: 320, lineWidth: 3, lighting: 1, showGrid: true, showAxes: true,
   appBackground: '#ffffff', appText: '#333333', mutedText: '#777777', borderColor: '#dddddd', accentColor: '#2d70b3',
   graphBackground: '#ffffff', graphText: '#555555', gridColor: '#e8e8e8', axisColor: '#777777',
-  curve1: '#2d70b3', curve2: '#dc2626', curve3: '#7c3aed', curve4: '#388c46', curve5: '#d97706', curve6: '#0891b2',
+  curve1: '#2d70b3', curve2: '#c74440', curve3: '#7c3aed', curve4: '#388c46', curve5: '#d97706', curve6: '#0891b2',
   solidColor: '#3b82f6', sliceColor: '#f59e0b', wireColor: '#ffffff', regionColor: '#16a34a',
   keyLight: '#fff1dd', fillLight: '#dbeafe', rimLight: '#e0f2fe',
 }
@@ -25,7 +25,7 @@ export const THEMES = [
   { id: 'warm', name: 'Warm', colors: { ...DEFAULT_PREFERENCES, appBackground: '#faf6ee', appText: '#433b32', mutedText: '#847663', borderColor: '#ded5c5', accentColor: '#9c5934', graphBackground: '#fffcf5', graphText: '#675b49', gridColor: '#eee5d4', axisColor: '#958774', curve1: '#98613c', curve2: '#b34d46', curve3: '#826090', curve4: '#63804c', curve5: '#bc812c', curve6: '#397f85', solidColor: '#b77b4d', sliceColor: '#d4a145', regionColor: '#82925b', wireColor: '#fff3d9' } },
   { id: 'midnight', name: 'Midnight', colors: { ...DEFAULT_PREFERENCES, appBackground: '#182332', appText: '#e5edf5', mutedText: '#a2b3c8', borderColor: '#35465b', accentColor: '#71c8ce', graphBackground: '#101b29', graphText: '#b5c8dd', gridColor: '#27374b', axisColor: '#758ba5', curve1: '#71c8ce', curve2: '#f3919b', curve3: '#b4a2f2', curve4: '#8cd5ae', curve5: '#ecc17f', curve6: '#8bb8f0', solidColor: '#618ac4', sliceColor: '#e6b678', regionColor: '#69bda8', wireColor: '#c6e6f3' } },
 ]
-export const COLOR_CHOICES = ['#2d70b3', '#dc2626', '#7c3aed', '#388c46', '#d97706', '#0891b2', '#e07099', '#81909c']
+export const COLOR_CHOICES = ['#2d70b3', '#c74440', '#7c3aed', '#388c46', '#d97706', '#0891b2', '#e07099', '#81909c']
 export function normalizePreferences(input) {
   const result = { ...DEFAULT_PREFERENCES }
   if (!input || typeof input !== 'object') return result

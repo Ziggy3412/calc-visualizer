@@ -277,24 +277,26 @@ export default function Limits({ initial = {} }) {
 
   // Live label showing current x value
   annotations.push({
-    x: leftX, y: 1, yref: 'paper',
+    x: leftX, y: 0, yref: 'paper',
     text: atTarget ? `x = ${limitTarget}` : `x → ${leftX.toFixed(2)}`,
     showarrow: false,
-    font: { size: 13, color: atTarget ? '#6d28d9' : '#1e293b', family: 'system-ui, sans-serif' },
+    font: { size: 12, color: atTarget ? '#6d28d9' : '#1e293b' },
     bgcolor: 'rgba(255,255,255,0.85)',
     borderpad: 4,
-    xanchor: 'right', xshift: -8, yshift: -8,
+    // Bottom of the graph, on the inner side of the line (toward the target): never
+    // pushed past the edge, and clear of the zoom buttons in the top-right corner.
+    xanchor: atTarget ? 'right' : 'left', xshift: atTarget ? -8 : 8, yanchor: 'bottom', yshift: 8,
   })
 
   if (!atTarget) {
     annotations.push({
-      x: rightX, y: 1, yref: 'paper',
+      x: rightX, y: 0, yref: 'paper',
       text: `x → ${rightX.toFixed(2)}`,
       showarrow: false,
-      font: { size: 13, color: '#1e293b', family: 'system-ui, sans-serif' },
+      font: { size: 12, color: '#1e293b' },
       bgcolor: 'rgba(255,255,255,0.85)',
       borderpad: 4,
-      xanchor: 'left', xshift: 8, yshift: -8,
+      xanchor: 'right', xshift: -8, yanchor: 'bottom', yshift: 8,
     })
   }
 

@@ -16,7 +16,7 @@ function CustomProofVisual({ id }) {
   const bounds={xMin,xMax,yMin,yMax}
   const view=usePlotView(1,0,0,{key:`${id}|${value}`,bounds})
   return <section className="theorem-demo" aria-label="Interactive proof visual">
-    <h3>See the argument</h3><div className="theorem-formula"><TeX math={model.formula} /></div>
+    <h3>See the argument</h3><div className="theorem-formula"><TeX math={model.formula} fit /></div>
     <div className="proof-plot" onWheel={view.handleWheel}><Plot data={model.traces} layout={{ ...cartesianLayout({ ...view, showLegend: true, xTitle: model.xTitle, yTitle: model.yTitle }), legend: { orientation: 'h', x: 0, y: -0.18 }, margin: { t: 20, r: 20, b: 100, l: 50 } }} config={PLOT_CONFIG} onRelayout={view.handleRelayout} useResizeHandler style={{ width: '100%', height: '100%' }} /><ZoomControls onZoomIn={view.zoomIn} onZoomOut={view.zoomOut} onReset={() => view.fitBounds(bounds)} /></div>
     <VizSlider {...control} value={value} onChange={setValue} />
     <p className="theorem-readout" role="status">{model.caption}</p><small>This example illustrates the mechanism. The general proof below establishes the result under its stated hypotheses.</small>

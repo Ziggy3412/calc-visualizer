@@ -72,7 +72,7 @@ export default function VisualizerTour({toolId,onClose,onFullGuide,onTryExample}
  }}>
   <svg className="tour-screen" width="100%" height="100%" onClick={onClose} aria-hidden="true">
    <defs><mask id={`${id}-mask`}><rect width="100%" height="100%" fill="white"/>{box&&<rect x={box.left} y={box.top} width={Math.max(0,box.right-box.left)} height={Math.max(0,box.bottom-box.top)} rx="9" fill="black"/>}</mask><marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="#2d70b3" stroke="white" strokeWidth=".7"/></marker></defs>
-   <rect width="100%" height="100%" fill="rgba(35,38,43,.76)" mask={`url(#${id}-mask)`}/>
+   <rect width="100%" height="100%" style={{fill:'color-mix(in srgb,var(--ink) 76%,transparent)'}} mask={`url(#${id}-mask)`}/>
    {box&&<rect x={box.left} y={box.top} width={Math.max(0,box.right-box.left)} height={Math.max(0,box.bottom-box.top)} rx="9" fill="none" stroke="white" strokeWidth="2"/>}
    {start&&end&&<path d={`M${start.x},${start.y} Q${(start.x+end.x)/2},${start.y-35} ${end.x},${end.y}`} fill="none" stroke="#2d70b3" strokeWidth="3" markerEnd={`url(#${id}-arrow)`}/>}
   </svg>

@@ -4,7 +4,10 @@ export function graphColor(value, settings) {
     ['curve2', ['#dc2626', '#ef4444', '#c74440']], ['curve3', ['#7c3aed', '#6d28d9', '#9333ea', '#a855f7']],
     ['curve4', ['#16a34a', '#388c46', '#10b981']], ['curve5', ['#f59e0b', '#d97706', '#ea580c', '#b45309']],
     ['curve6', ['#0891b2', '#38bdf8']], ['graphBackground', ['#ffffff', '#fff']],
-    ['graphText', ['#1e293b', '#64748b', '#94a3b8', '#cbd5e1']],
+    ['graphText', ['#1e293b', '#64748b', '#94a3b8', '#333333', '#555555']],
+    // Plain and slate grays follow the theme too, so a graph's grays match the page.
+    ['axisColor', ['#777777', '#888888', '#999999', '#9ca3af']],
+    ['gridColor', ['#cbd5e1', '#e0e0e0', '#e8e8e8', '#dddddd']],
   ]
   const lower = value.toLowerCase()
   for (const [key, values] of groups) if (values.includes(lower)) return settings[key]

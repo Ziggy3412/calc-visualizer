@@ -216,8 +216,14 @@ export default function IntegrationByParts({ initial = {} }) {
 
   if (ready) {
     const idx = Math.max(1, Math.round(reveal * N))
-    const cu = uArr.slice(0, idx + 1)
-    const cv = vArr.slice(0, idx + 1)
+    // While the sweep plays, draw at most ~150 points per curve (the full 600 are
+    // indistinguishable on screen) so every frame stays fast and the motion smooth.
+    const stride = playing ? Math.max(1, Math.ceil(idx / 150)) : 1
+    const picks = []
+    for (let i = 0; i < idx; i += stride) picks.push(i)
+    picks.push(idx)
+    const cu = picks.map(i => uArr[i])
+    const cv = picks.map(i => vArr[i])
 
     if (monotonicPicture) {
       // Region under the curve, u(a) → u(now), down to the u-axis: ∫ v du.
@@ -244,7 +250,7 @@ export default function IntegrationByParts({ initial = {} }) {
     traces.push({
       x: cu, y: cv,
       type: 'scatter', mode: 'lines',
-      line: { color: '#1e3a8a', width: 3, shape: 'spline' },
+      line: { color: '#1e3a8a', width: 3 }, // points are dense; spline smoothing only cost frame time
       name: 'path (u(t), v(t))',
       hoverinfo: 'skip',
     })

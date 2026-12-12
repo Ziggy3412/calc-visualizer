@@ -84,7 +84,7 @@ export default function FeedbackButton({ currentTool }) {
   return (
     <>
       {authEnabled && <SignedInEmail onEmail={setEmail} />}
-      <button className="header-button library-button" aria-haspopup="dialog" onClick={open}>Feedback</button>
+      <button className="header-button library-button" aria-haspopup="dialog" aria-label="Feedback" onClick={open}><svg viewBox="0 0 20 20" aria-hidden="true" className="header-icon-small"><path d="M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg><span className="header-label">Feedback</span></button>
       <dialog aria-label="Send feedback" className="tool-dialog feedback-dialog" ref={dialogRef} onPointerDown={dismissDialogOutside}>
         <button className="dialog-close" aria-label="Close feedback" onClick={() => dialogRef.current.close()}>×</button>
         {status === 'sent' ? (

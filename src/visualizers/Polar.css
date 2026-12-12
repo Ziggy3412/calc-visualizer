@@ -3,7 +3,7 @@
 
 /* Small "= π/2" hint under the θ inputs */
 .polar-pi-hint {
-  font-size: 11px;
-  color: var(--text-muted);
-  font-family: var(--mono);
+  font-size:var(--fs-1);
+  color:var(--text-muted);
+  font-family:var(--mono); font-variant-numeric:slashed-zero;
 }

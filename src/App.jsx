@@ -239,11 +239,11 @@ function App() {
           {VISUALIZER_GUIDES[currentTool] && <button className="header-button library-button" aria-haspopup="dialog" title="Learn what this visualizer shows and how to use it" onClick={() => { setGuideId(currentTool); setPanelCollapsed(false); setTour({toolId:currentTool,id:crypto.randomUUID()}) }}>Explain</button>}
           <button className="header-button library-button" aria-haspopup="dialog" onClick={() => studyRef.current.showModal()}>Study <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button>
           <button className="header-button" aria-label="Settings" title="Settings (⌘ / Ctrl + ,)" onClick={() => settingsRef.current.showModal()}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><path d="M7 3v4M13 8v4M8 13v4"/></svg>Settings
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><path d="M7 3v4M13 8v4M8 13v4"/></svg><span className="header-label">Settings</span>
           </button>
           {currentTool && <button className="header-button" onClick={() => setPanelCollapsed(v => !v)} aria-expanded={!panelCollapsed} aria-label={panelCollapsed ? 'Show panel' : 'Hide panel'} title={panelCollapsed ? 'Show panel' : 'Hide panel'}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M7 3v14"/></svg>
-            {panelCollapsed ? 'Show panel' : 'Hide panel'}
+            <span className="header-label">{panelCollapsed ? 'Show panel' : 'Hide panel'}</span>
           </button>}
           <button className="header-button library-button" onClick={() => libraryRef.current.showModal()}>
             Tools <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>

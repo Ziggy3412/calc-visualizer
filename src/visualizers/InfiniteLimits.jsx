@@ -89,7 +89,8 @@ export default function InfiniteLimits({ target, onTarget, entries, onEntries })
     xTitle: 'x', yTitle: 'f(x)',
     showLegend: functions.length > 1,
     shapes: limitLines.map(entry => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: entry.result.value, y1: entry.result.value, line: { color: entry.color, width: 1.5, dash: 'dash' } })),
-    annotations: limitLines.map(entry => ({ xref: 'paper', x: sign > 0 ? 0.99 : 0.01, xanchor: sign > 0 ? 'right' : 'left', y: entry.result.value, yanchor: 'bottom', text: `y = ${describeValue(entry.result.value).name ?? describeValue(entry.result.value).text.replace('≈ ', '')}`, showarrow: false, font: { size: 11, color: entry.color } })),
+    // Limit labels sit at the left end of the dashed line; the zoom buttons cover the top right.
+    annotations: limitLines.map(entry => ({ xref: 'paper', x: 0.01, xanchor: 'left', y: entry.result.value, yanchor: 'bottom', text: `y = ${describeValue(entry.result.value).name ?? describeValue(entry.result.value).text.replace('≈ ', '')}`, showarrow: false, font: { size: 11, color: entry.color } })),
   })
   layout.xaxis = { ...layout.xaxis, exponentformat: 'power', automargin: true }
   layout.yaxis = { ...layout.yaxis, exponentformat: 'power', automargin: true }

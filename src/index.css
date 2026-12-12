@@ -1,19 +1,48 @@
 :root {
-  --bg: #fff; --bg-secondary: #f5f5f5; --bg-tab: #fff; --bg-tab-active: #fff; --bg-tab-hover: #eee;
-  --text: #414141; --text-h: #222; --text-muted: #777;
-  --accent: #2d70b3; --accent-hover: #235c95; --accent-light: #edf4fb;
-  --border: #d7d7d7; --border-light: #ededed;
-  --shadow: 0 1px 3px #0000000d; --shadow-lg: 0 8px 28px #00000018; --radius: 3px;
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: 'SFMono-Regular', Consolas, monospace;
-  font: 14px/1.5 var(--sans); color: var(--text); background: #fff;
-  font-synthesis: none; -webkit-font-smoothing: antialiased;
+  /* Type scale: five sizes only (11, 12, 14, 18, 26 px at the default 14px text
+     size). All scale with Settings → Text size. Math typesetting (KaTeX) sizes
+     itself relative to the surrounding text. */
+  --fs-1: calc(var(--ui-size, 14px) * 11 / 14);
+  --fs-2: calc(var(--ui-size, 14px) * 12 / 14);
+  --fs-3: var(--ui-size, 14px);
+  --fs-4: calc(var(--ui-size, 14px) * 18 / 14);
+  --fs-5: calc(var(--ui-size, 14px) * 26 / 14);
+  /* Theme colors. AppearanceProvider sets the --app-* values (and --ink) from the
+     chosen theme; these are the Paper defaults for the first paint. Every gray in
+     the app comes from these, so a theme's grays stay one temperature. */
+  --app-bg:#ffffff; --app-text:#333333; --app-muted:#777777; --app-border:#dddddd; --app-accent:#2d70b3;
+  --curve2:#c74440; --curve4:#388c46; --curve5:#d97706;
+  --ink:#1f1f1f; /* the theme's darkest tone: shadows and overlays are tinted with it */
+  --surface-subtle:color-mix(in srgb,var(--app-text) 3%,var(--app-bg));
+  --surface-hover:color-mix(in srgb,var(--app-text) 7%,var(--app-bg));
+  /* Status colors come from the theme's own palette, not a template's. */
+  --app-danger:var(--curve2); --app-success:var(--curve4); --app-warning:var(--curve5);
+  --bg:var(--app-bg); --bg-secondary:var(--surface-subtle); --bg-tab:var(--app-bg); --bg-tab-active:var(--app-bg); --bg-tab-hover:var(--surface-hover);
+  --text:var(--app-text); --text-h:var(--app-text); --text-muted:var(--app-muted);
+  --accent:var(--app-accent); --accent-hover:color-mix(in srgb,var(--app-accent) 82%,var(--ink)); --accent-light:color-mix(in srgb,var(--app-accent) 7%,var(--app-bg));
+  --border:var(--app-border); --border-light:var(--app-border);
+  --shadow:0 1px 3px color-mix(in srgb,var(--ink) 5%,transparent); --shadow-lg:0 8px 28px color-mix(in srgb,var(--ink) 9%,transparent); --radius:3px;
+  --sans:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono:'SFMono-Regular', Consolas, monospace;
+  font:var(--fs-3)/1.5 var(--sans); color:var(--text); background:var(--app-bg);
+  font-synthesis:none; -webkit-font-smoothing:antialiased;
 }
-* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #ccc transparent; }
-body { margin: 0; }
-html, body, #root { height: 100%; overflow: hidden; }
-button, input { font: inherit; }
-button, input[type='checkbox'], input[type='range'] { -webkit-tap-highlight-color: transparent; }
-button:disabled { cursor: default; opacity: .45; }
-button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-::selection { background: #cce0f4; }
+* { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--app-border) transparent; }
+body { margin:0; }
+html, body, #root { height:100%; overflow:hidden; }
+/* The app fills the small viewport (svh): on phones it fits with the browser bars
+   showing and doesn't jump when they hide. */
+#root { height:100svh; }
+/* Codes and keys: a slashed zero can't be misread as the letter O. */
+code, kbd, samp, pre { font-family:var(--mono); font-variant-numeric:slashed-zero; }
+/* Long words and links wrap instead of pushing anything sideways. */
+body { overflow-wrap:break-word; }
+button, input { font:inherit; }
+button, input[type='checkbox'], input[type='range'] { -webkit-tap-highlight-color:transparent; }
+button:disabled { cursor:default; opacity:.45; }
+/* Focus ring: every focusable element keeps a visible ring for keyboard users.
+   Nothing in the app sets outline:none. */
+:where(a, button, input, select, textarea, summary, math-field, [tabindex], [contenteditable='true']):focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
+::selection { background:color-mix(in srgb,var(--app-accent) 25%,var(--app-bg)); }
+.tex-display { display:block; max-width:100%; }
+.tex-fit { display:inline-block; max-width:100%; }

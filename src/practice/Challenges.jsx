@@ -53,7 +53,7 @@ export default function Challenges() {
       </div>
       <div className="practice-topic-list">{UNITS.map(u => {
         const items = filtered.filter(q => q.unit === u.id)
-        return items.length > 0 && <section key={u.id}><h2>{u.id}. {u.title}</h2>{items.map(q => <button key={q.id} className={question?.id === q.id ? 'selected' : ''} aria-current={question?.id === q.id ? 'page' : undefined} onClick={() => select(q.id)}><span className="practice-topic-id">{q.id}</span><span>{q.title}{q.bcOnly && <small>BC only</small>}</span><span className="practice-completion" aria-label={saved[q.id]?.complete ? 'Completed' : 'Not completed'}>{saved[q.id]?.complete ? '✓' : ''}</span></button>)}</section>
+        return items.length > 0 && <section key={u.id}><h2>{u.id}. {u.title}</h2>{items.map(q => <button key={q.id} className={question?.id === q.id ? 'selected' : ''} aria-current={question?.id === q.id ? 'page' : undefined} onClick={() => select(q.id)}><span className="practice-topic-id">{q.id}</span><span className="practice-topic-title" title={q.title}>{q.title}{q.bcOnly && <small>BC only</small>}</span><span className="practice-completion" aria-label={saved[q.id]?.complete ? 'Completed' : 'Not completed'}>{saved[q.id]?.complete ? '✓' : ''}</span></button>)}</section>
       })}</div>
       <div className="practice-source">Original advanced problems. Write a complete argument, check edge cases, and compare your reasoning with the solution. Completion is self-assessed.</div>
     </aside>

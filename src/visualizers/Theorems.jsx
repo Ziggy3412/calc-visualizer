@@ -39,7 +39,7 @@ export function TheoremDemo({ id }) {
       <button aria-pressed={!counterexample} onClick={() => setCounterexample(false)}>Hypotheses hold</button>
       <button aria-pressed={counterexample} onClick={() => setCounterexample(true)}>Why hypotheses matter</button>
     </div>}</div>
-    <div className="theorem-formula"><TeX math={model.formula} /></div>
+    <div className="theorem-formula"><TeX math={model.formula} fit /></div>
     <svg className="theorem-graph" viewBox="0 0 700 315" role="img" aria-label={`${THEOREMS.find(t => t.id === id).title}: ${model.readout}`} style={{ background: settings.graphBackground, color: settings.graphText }}>
       <title>{model.readout}</title>
       <defs><clipPath id={clipId}><rect x="55" y="35" width="590" height="230" /></clipPath></defs>
@@ -87,7 +87,7 @@ export default function Theorems({ initial = {}, onOpenVisualizer }) {
       </div>
       <nav className="theorem-list" aria-label="Theorems">{THEOREM_GROUPS.map(name => {
         const items = filtered.filter(t => t.group === name)
-        return items.length > 0 && <section key={name}><h2>{name}</h2>{items.map(t => <button key={t.id} aria-current={current?.id === t.id ? 'page' : undefined} onClick={() => select(t.id)}><span>{t.title}</span><small>{t.demo ? 'Interactive' : t.bcOnly ? 'BC + extensions' : 'Reference'}</small></button>)}</section>
+        return items.length > 0 && <section key={name}><h2>{name}</h2>{items.map(t => <button key={t.id} aria-current={current?.id === t.id ? 'page' : undefined} onClick={() => select(t.id)}><span className="list-row-title" title={t.title}>{t.title}</span><small>{t.demo ? 'Interactive' : t.bcOnly ? 'BC + extensions' : 'Reference'}</small></button>)}</section>
       })}</nav>
     </aside>
     <main className="theorems-main" ref={mainRef}>
@@ -96,7 +96,7 @@ export default function Theorems({ initial = {}, onOpenVisualizer }) {
         <h2>{current.title}</h2>
         <section className="theorem-statement"><h3>When you can use it</h3><p>{current.conditions}</p><h3>What it guarantees</h3><p>{current.conclusion}</p><div className="theorem-formula"><TeX math={current.formula} display /></div></section>
         {current.demo && <TheoremDemo id={current.demo} />}
-        <section className="theorem-work"><h3>Worked example</h3><p>{current.example}</p><ol>{current.work.map((step, i) => <li key={i}><div className="theorem-formula"><TeX math={step} /></div></li>)}</ol></section>
+        <section className="theorem-work"><h3>Worked example</h3><p>{current.example}</p><ol>{current.work.map((step, i) => <li key={i}><div className="theorem-formula"><TeX math={step} fit /></div></li>)}</ol></section>
         <section className="theorem-pitfall"><h3>Watch out</h3><p>{current.pitfall}</p></section>
         {PROOFS.some(proof => proof.id === current.id) && <button className="theorem-open" onClick={() => onOpenVisualizer('proofs', { proof: current.id })}>Read the proof ↗</button>}
         {current.tool && <button className="theorem-open" onClick={() => onOpenVisualizer(current.tool, current.tool === 'taylor' ? { expr: { latex: 'e^x', ascii: 'e^x' }, center: 0, degree: 2 } : current.tool === 'slopefield' ? { expr: { latex: 'y', ascii: 'y' }, seeds: [{ x: 0, y: 2 }] } : {})}>Open {current.tool === 'taylor' ? 'Taylor' : current.tool === 'slopefield' ? 'Slope Fields' : 'Integration by Parts'} visualizer ↗</button>}
