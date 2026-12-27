@@ -10,6 +10,8 @@
 //   FEEDBACK_SHEET_URL     the Apps Script web app URL (ends in /exec)
 //   FEEDBACK_SHEET_SECRET  a shared secret, the same one written in the script
 
+import { FEEDBACK_SECTIONS, cleanSectionRatings, starText } from '../src/shared/feedbackSections.js'
+
 const MAX_LENGTH = 2000
 const RATE_LIMIT = 5 // submissions per IP per window (best effort, per server instance)
 const RATE_WINDOW_MS = 10 * 60 * 1000
@@ -46,19 +48,27 @@ export default async function handler(req, res) {
   const email = String(body.email || '').trim().slice(0, 200)
   const page = String(body.page || '').trim().slice(0, 100)
   const rating = Number.isInteger(body.rating) && body.rating >= 1 && body.rating <= 5 ? body.rating : null
-  // A star rating alone is fine; a message alone is fine; at least one is needed.
-  if (!rating && message.length < 3) return res.status(400).json({ error: 'Please pick a star rating or write a message.' })
+  const sections = cleanSectionRatings(body.sections)
+  const sectionCount = Object.keys(sections).length
+  // Any one of these is enough: an overall rating, a rated part, or a message.
+  if (!rating && !sectionCount && message.length < 3) return res.status(400).json({ error: 'Please pick a star rating or write a message.' })
   if (message.length > MAX_LENGTH) return res.status(400).json({ error: `Please keep it under ${MAX_LENGTH} characters.` })
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown'
   if (tooMany(ip)) return res.status(429).json({ error: 'Too many messages. Please try again later.' })
 
-  const stars = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : ''
   const firstLine = message.split('\n')[0]
   const snippet = firstLine.length > 60 ? firstLine.slice(0, 60) + '…' : firstLine
-  const title = [stars && `${stars} (${rating}/5)`, snippet || (rating && 'rating only')].filter(Boolean).join(' · ')
+  const title = [
+    rating && `${starText(rating)} (${rating}/5)`,
+    sectionCount && `${sectionCount} part${sectionCount > 1 ? 's' : ''} rated`,
+    snippet || (!sectionCount && 'rating only'),
+  ].filter(Boolean).join(' · ')
+  const sectionTable = sectionCount
+    ? ['| Part | Rating |', '| --- | --- |', ...FEEDBACK_SECTIONS.filter(s => sections[s.id]).map(s => `| ${s.label} | ${starText(sections[s.id])} ${sections[s.id]}/5 |`)].join('\n')
+    : ''
   const details = [
-    rating && `**Rating:** ${rating}/5`,
+    rating && `**Overall:** ${rating}/5`,
     `**From:** ${email || 'anonymous'}`,
     page && `**Visualizer:** ${page}`,
     `**Sent:** ${new Date().toISOString()}`,
@@ -75,7 +85,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
         'User-Agent': 'calc-visualizer-feedback',
       },
-      body: JSON.stringify({ title: `Feedback: ${title}`, body: `${message || '_No written feedback._'}\n\n---\n${details}` }),
+      body: JSON.stringify({ title: `Feedback: ${title}`, body: [message || '_No written feedback._', sectionTable, `---\n${details}`].filter(Boolean).join('\n\n') }),
     })
     if (!response.ok) {
       console.error('GitHub issue creation failed', response.status, await response.text())
@@ -90,7 +100,7 @@ export default async function handler(req, res) {
       const response = await fetch(sheetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ secret: sheetSecret, sent, rating, message, email, page, issueUrl }),
+        body: JSON.stringify({ secret: sheetSecret, sent, rating, sections, message, email, page, issueUrl }),
         signal: AbortSignal.timeout(8000),
       })
       const text = await response.text()

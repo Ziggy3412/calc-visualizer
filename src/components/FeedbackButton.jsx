@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useUser } from '@clerk/react'
 import { authEnabled, isWeb } from '../shared/auth'
 import { dismissDialogOutside } from '../shared/dialogDismiss'
+import { FEEDBACK_SECTIONS, cleanSectionRatings } from '../shared/feedbackSections'
 import './FeedbackButton.css'
 
 const MAX_LENGTH = 2000
@@ -15,35 +16,89 @@ function SignedInEmail({ onEmail }) {
   return null
 }
 
-function StarRating({ value, onChange }) {
+const STAR_PATH = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z'
+
+// Five stars that act as one radio group: Tab reaches the group once, and the
+// arrow keys move between stars. Clicking the chosen star again clears it.
+function Stars({ value, onChange, label, small = false, onHover }) {
+  const [hover, setHover] = useState(0)
+  const shown = hover || value
+  const buttons = useRef([])
+
+  function preview(n) { setHover(n); onHover?.(n) }
+
+  function onKeyDown(event) {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key]
+    let next = step ? Math.min(5, Math.max(1, (value || 0) + step)) : null
+    if (event.key === 'Home') next = 1
+    if (event.key === 'End') next = 5
+    if (next == null) return
+    event.preventDefault()
+    onChange(next)
+    buttons.current[next - 1]?.focus()
+  }
+
+  return (
+    <div
+      className={`feedback-stars${small ? ' small' : ''}`}
+      role="radiogroup"
+      aria-label={label}
+      onMouseLeave={() => preview(0)}
+      onKeyDown={onKeyDown}
+    >
+      {[1, 2, 3, 4, 5].map(n => (
+        <button
+          key={n}
+          ref={el => { buttons.current[n - 1] = el }}
+          type="button"
+          role="radio"
+          aria-checked={value === n}
+          aria-label={`${n} of 5 stars`}
+          tabIndex={n === (value || 1) ? 0 : -1}
+          className={`feedback-star ${n <= shown ? 'filled' : ''}`}
+          onMouseEnter={() => preview(n)}
+          onClick={() => onChange(value === n ? 0 : n)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAR_PATH} /></svg>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function OverallRating({ value, onChange }) {
   const [hover, setHover] = useState(0)
   const shown = hover || value
   return (
     <div className="feedback-rating">
-      <div className="feedback-stars" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
-        {[1, 2, 3, 4, 5].map(n => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={value === n}
-            aria-label={`${n} star${n > 1 ? 's' : ''}`}
-            className={`feedback-star ${n <= shown ? 'filled' : ''}`}
-            onMouseEnter={() => setHover(n)}
-            onClick={() => onChange(value === n ? 0 : n)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
-          </button>
-        ))}
-      </div>
+      <Stars value={value} onChange={onChange} label="Overall rating" onHover={setHover} />
       <span className="feedback-rating-label">{shown ? RATING_LABELS[shown] : 'Tap a star'}</span>
     </div>
+  )
+}
+
+function SectionRatings({ values, onChange }) {
+  return (
+    <fieldset className="feedback-sections">
+      <legend>Rate each part <span>(optional)</span></legend>
+      {FEEDBACK_SECTIONS.map(({ id, label }) => {
+        const value = values[id] || 0
+        return (
+          <div className="feedback-section-row" key={id}>
+            <span className="feedback-section-label">{label}</span>
+            <Stars small value={value} label={label} onChange={n => onChange({ ...values, [id]: n })} />
+            <span className={`feedback-section-score${value ? '' : ' empty'}`} aria-hidden="true">{value || '–'}/5</span>
+          </div>
+        )
+      })}
+    </fieldset>
   )
 }
 
 export default function FeedbackButton({ currentTool }) {
   const dialogRef = useRef(null)
   const [rating, setRating] = useState(0)
+  const [sections, setSections] = useState({})
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
@@ -53,7 +108,8 @@ export default function FeedbackButton({ currentTool }) {
   // The feedback endpoint only exists on the website, not in the desktop app.
   if (!isWeb) return null
 
-  const canSend = rating > 0 || message.trim().length >= 3
+  const ratedSections = cleanSectionRatings(sections)
+  const canSend = rating > 0 || Object.keys(ratedSections).length > 0 || message.trim().length >= 3
 
   function open() {
     if (status !== 'sending') { setStatus('idle'); setError('') }
@@ -68,13 +124,14 @@ export default function FeedbackButton({ currentTool }) {
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rating: rating || null, message, email, website, page: currentTool || 'home' }),
+        body: JSON.stringify({ rating: rating || null, sections: ratedSections, message, email, website, page: currentTool || 'home' }),
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
       setStatus('sent')
       setMessage('')
       setRating(0)
+      setSections({})
     } catch (err) {
       setStatus('error')
       setError(err.message)
@@ -100,14 +157,16 @@ export default function FeedbackButton({ currentTool }) {
           <form onSubmit={submit}>
             <header className="feedback-head">
               <h2>How is Calc Visualizer?</h2>
-              <p>Leave a rating, a message, or both.</p>
+              <p>Rate it overall, rate the parts you used, or write a message. Any of these is enough.</p>
             </header>
 
-            <StarRating value={rating} onChange={setRating} />
+            <OverallRating value={rating} onChange={setRating} />
+
+            <SectionRatings values={sections} onChange={setSections} />
 
             <div className="feedback-field">
               <label htmlFor="feedback-message">Tell us more <span>(optional)</span></label>
-              <textarea id="feedback-message" maxLength={MAX_LENGTH} rows={5} placeholder="What is working, what is broken, or what would you like to see?" value={message} onChange={e => setMessage(e.target.value)} />
+              <textarea id="feedback-message" maxLength={MAX_LENGTH} rows={4} placeholder="What is working, what is broken, or what would you like to see?" value={message} onChange={e => setMessage(e.target.value)} />
               {message.length > MAX_LENGTH * 0.8 && <span className="feedback-count">{message.length} / {MAX_LENGTH}</span>}
             </div>
 
